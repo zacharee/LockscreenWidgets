@@ -2,12 +2,13 @@ package tk.zwander.common.compose.settings
 
 import android.content.SharedPreferences
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -273,18 +274,30 @@ private fun SeekBarLayout(
             )
         }
 
-        val range = (minValue * scale).toFloat()..(maxValue * scale).toFloat()
+        val sliderState = remember(minValue, maxValue, scale) {
+            SliderState(
+                value = (value * scale).toFloat(),
+                trackRange = (minValue * scale).toFloat()..(maxValue * scale).toFloat(),
+            )
+        }
         val interactionSource = remember { MutableInteractionSource() }
-        val interaction by interactionSource.collectIsDraggedAsState()
-        val animatedValue =
-            if (!interaction) {
-                animateFloatAsState(
-                    targetValue = (value * scale).toFloat(),
-                    animationSpec = tween(),
-                ).value
-            } else {
-                (value * scale).toFloat()
+        val dragged by interactionSource.collectIsDraggedAsState()
+        val pressed by interactionSource.collectIsPressedAsState()
+        val interacting = dragged || pressed
+
+        // External value -> slider state, animated unless the user is touching the slider.
+        LaunchedEffect(sliderState, value, scale, interacting) {
+            if (interacting) return@LaunchedEffect
+
+            animate(
+                initialValue = sliderState.value,
+                targetValue = (value * scale).toFloat(),
+                animationSpec = tween(),
+            ) { v, _ ->
+                sliderState.value = v
             }
+        }
+
         val sliderColors = SliderDefaults.colors()
         val animatedThumbColor by animateColorAsState(if (enabled) sliderColors.thumbColor else sliderColors.disabledThumbColor)
         val animatedThumbBackgroundColor by animateColorAsState(
@@ -311,11 +324,11 @@ private fun SeekBarLayout(
         )
 
         Slider(
-            value = animatedValue,
+            state = sliderState,
             onValueChange = {
+                sliderState.value = it
                 onValueChanged((it / scale).roundToInt())
             },
-            valueRange = range,
             modifier = Modifier.weight(1f),
             interactionSource = interactionSource,
             enabled = enabled,
@@ -339,11 +352,11 @@ private fun SeekBarLayout(
                         .size(24.dp),
                 )
             },
-            track = {
+            track = { state ->
                 SliderDefaults.Track(
                     colors = trackColors,
                     enabled = enabled,
-                    sliderState = it,
+                    sliderState = state,
                     thumbTrackGapSize = 0.dp,
                 )
             },

@@ -20,7 +20,9 @@ import net.bytebuddy.android.AndroidClassLoadingStrategy
 import net.bytebuddy.implementation.MethodDelegation
 import net.bytebuddy.matcher.ElementMatchers.named
 import tk.zwander.common.host.WidgetHostCompat
+import tk.zwander.common.util.LegacyRemoteViewsFactoryCompat
 import tk.zwander.common.util.appWidgetManager
+import tk.zwander.common.util.bindRemoteViewsServiceCompat
 import tk.zwander.common.util.logUtils
 import tk.zwander.common.util.mainHandler
 
@@ -96,7 +98,7 @@ class RemoteViewsProxyService : RemoteViewsService() {
                     pendingDataSetChanged = false
 
                     try {
-                        wrapped?.onDataSetChanged()
+                        wrapped?.let { LegacyRemoteViewsFactoryCompat.onDataSetChanged(it) }
                         dataLoaded = true
                     } catch (e: Exception) {
                         logUtils.debugLog("Error loading widget data $widgetId", e)
@@ -147,7 +149,7 @@ class RemoteViewsProxyService : RemoteViewsService() {
 
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    val bound = appWidgetManager.bindRemoteViewsService(
+                    val bound = appWidgetManager.bindRemoteViewsServiceCompat(
                         this@RemoteViewsProxyService,
                         widgetId,
                         widgetIntent,
@@ -230,7 +232,8 @@ class RemoteViewsProxyService : RemoteViewsService() {
             }
         }
 
-        override fun onDataSetChanged() {
+        @Keep
+        fun onDataSetChanged() {
             onCreate()
 
             val factory = wrapped
@@ -239,41 +242,48 @@ class RemoteViewsProxyService : RemoteViewsService() {
                 return
             }
 
-            factory.onDataSetChanged()
+            LegacyRemoteViewsFactoryCompat.onDataSetChanged(factory)
             dataLoaded = true
         }
 
-        override fun getCount(): Int {
+        @Keep
+        fun getCount(): Int {
             onCreate()
-            return wrapped?.count ?: 0
+            return wrapped?.let { LegacyRemoteViewsFactoryCompat.getCount(it) } ?: 0
         }
 
-        override fun getViewAt(position: Int): RemoteViews? {
+        @Keep
+        fun getViewAt(position: Int): RemoteViews? {
             onCreate()
-            return wrapped?.getViewAt(position)
+            return wrapped?.let { LegacyRemoteViewsFactoryCompat.getViewAt(it, position) }
         }
 
-        override fun getLoadingView(): RemoteViews? {
+        @Keep
+        fun getLoadingView(): RemoteViews? {
             onCreate()
-            return wrapped?.loadingView
+            return wrapped?.let { LegacyRemoteViewsFactoryCompat.getLoadingView(it) }
         }
 
-        override fun getViewTypeCount(): Int {
+        @Keep
+        fun getViewTypeCount(): Int {
             onCreate()
-            return wrapped?.viewTypeCount ?: 1
+            return wrapped?.let { LegacyRemoteViewsFactoryCompat.getViewTypeCount(it) } ?: 1
         }
 
-        override fun getItemId(position: Int): Long {
+        @Keep
+        fun getItemId(position: Int): Long {
             onCreate()
-            return wrapped?.getItemId(position) ?: 0L
+            return wrapped?.let { LegacyRemoteViewsFactoryCompat.getItemId(it, position) } ?: 0L
         }
 
-        override fun hasStableIds(): Boolean {
+        @Keep
+        fun hasStableIds(): Boolean {
             onCreate()
-            return wrapped?.hasStableIds() == true
+            return wrapped?.let { LegacyRemoteViewsFactoryCompat.hasStableIds(it) } == true
         }
 
-        override fun isCreated(): Boolean {
+        @Keep
+        fun isCreated(): Boolean {
             // Only report created once the data for the currently bound adapter has actually been
             // loaded. RemoteViewsAdapter only calls onDataSetChanged() when this is false.
             return created && dataLoaded
@@ -306,7 +316,8 @@ class RemoteViewsProxyService : RemoteViewsService() {
             }
         }
 
-        override fun onDestroy(intent: Intent?) {
+        @Keep
+        fun onDestroy(intent: Intent?) {
             try {
                 unbindService(connection)
             } catch (_: IllegalArgumentException) {
@@ -314,12 +325,13 @@ class RemoteViewsProxyService : RemoteViewsService() {
             sFactories.remove(widgetId)
         }
 
-        override fun onDataSetChangedAsync() {
+        @Keep
+        fun onDataSetChangedAsync() {
             onCreate()
 
             val factory = wrapped ?: return
 
-            factory.onDataSetChangedAsync()
+            LegacyRemoteViewsFactoryCompat.onDataSetChangedAsync(factory)
             dataLoaded = true
         }
     }

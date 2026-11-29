@@ -936,7 +936,7 @@ object AccessibilityUtils {
                 }
             } else {
                 globalState.showingKeyboard[Display.DEFAULT_DISPLAY] = try {
-                    imm.inputMethodWindowVisibleHeight > 0
+                    imm.getInputMethodWindowVisibleHeightCompat() > 0
                 } catch (e: Throwable) {
                     logUtils.debugLog(
                         message = "Unable to check if keyboard is showing, assuming it's not",
@@ -1137,10 +1137,6 @@ fun AccessibilityEvent.copyCompat(): AccessibilityEvent {
 
 fun AccessibilityNodeInfo.hasVisibleIds(ids: Map<String, Unit>): Boolean {
     return ids[viewIdResourceName] != null && isVisibleToUser
-}
-
-fun AccessibilityNodeInfo.hasVisibleIds(ids: Set<String>): Boolean {
-    return ids.contains(viewIdResourceName) && isVisibleToUser
 }
 
 fun AccessibilityNodeInfo.hasWildcardId(id: String): Boolean {

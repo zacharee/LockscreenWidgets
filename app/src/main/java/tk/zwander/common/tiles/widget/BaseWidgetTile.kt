@@ -1,5 +1,6 @@
 package tk.zwander.common.tiles.widget
 
+import androidx.annotation.Keep
 import android.app.PendingIntent
 import android.appwidget.AppWidgetHost.AppWidgetHostListener
 import android.appwidget.AppWidgetProviderInfo
@@ -79,7 +80,8 @@ abstract class BaseWidgetTile : TileService(), SharedPreferences.OnSharedPrefere
                     notifySystemUIOfChanges()
                 }
 
-                override fun onViewDataChanged(viewId: Int) {
+                @Keep
+                fun onViewDataChanged(viewId: Int) {
                     notifySystemUIOfChanges()
                 }
 

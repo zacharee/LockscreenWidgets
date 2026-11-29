@@ -12,11 +12,15 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.AdapterView
 import android.widget.RemoteViews
+import androidx.annotation.Keep
 import androidx.core.view.updateLayoutParams
 import tk.zwander.common.host.widgetHostCompat
 import tk.zwander.common.util.*
 import tk.zwander.lockscreenwidgets.App
 import tk.zwander.lockscreenwidgets.appwidget.WidgetStackProvider
+import java.lang.invoke.MethodHandle
+import java.lang.invoke.MethodHandles
+import java.lang.invoke.MethodType
 
 /**
  * An implementation of [AppWidgetHostView] that decreases the default widget padding
@@ -119,8 +123,9 @@ class ZeroPaddingAppWidgetHostView(
         }
     }
 
-    override fun onViewDataChanged(viewId: Int) {
-        super.onViewDataChanged(viewId)
+    @Keep
+    fun onViewDataChanged(viewId: Int) {
+        callSuperOnViewDataChanged(viewId)
 
         // This host view can be used to listen for updates to widgets that are embedded in a
         // stack. In that case, the view that's actually on screen is the stack's, and its
@@ -153,6 +158,46 @@ class ZeroPaddingAppWidgetHostView(
                     )
                 }
             }
+        }
+    }
+
+    // Don't reference the MethodHandle type here explicitly since it's
+    // not available below Android 8.
+    private var superOnViewDataChanged: Any? = null
+    private var superOnViewDataChangedResolved = false
+
+    /**
+     * Hacky workaround to reflectively invoke [super.onViewDataChanged] since it's no longer
+     * part of the SDK in 37.2.
+     */
+    private fun callSuperOnViewDataChanged(viewId: Int) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return
+        }
+
+        if (!superOnViewDataChangedResolved) {
+            superOnViewDataChangedResolved = true
+            superOnViewDataChanged = try {
+                MethodHandles.lookup().findSpecial(
+                    AppWidgetHostView::class.java,
+                    "onViewDataChanged",
+                    MethodType.methodType(Void.TYPE, Int::class.javaPrimitiveType),
+                    ZeroPaddingAppWidgetHostView::class.java,
+                )
+            } catch (_: NoSuchMethodException) {
+                null
+            } catch (e: Throwable) {
+                context.logUtils.debugLog("Unable to resolve AppWidgetHostView.onViewDataChanged()", e)
+                null
+            }
+        }
+
+        val handle = superOnViewDataChanged as? MethodHandle ?: return
+
+        try {
+            handle.invokeWithArguments(this, viewId)
+        } catch (e: Throwable) {
+            context.logUtils.debugLog("Error calling AppWidgetHostView.onViewDataChanged()", e)
         }
     }
 
