@@ -69,7 +69,6 @@ import tk.zwander.common.data.WidgetType
 import tk.zwander.common.listeners.WidgetResizeListener
 import tk.zwander.common.util.*
 import tk.zwander.common.util.mitigations.SafeContextWrapper
-import tk.zwander.common.views.remote.ComposeAdapterView
 import tk.zwander.lockscreenwidgets.R
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.absoluteValue
@@ -764,9 +763,7 @@ private fun findScrollableViewsInHierarchy(root: View): List<View> {
     val ret = arrayListOf<View>()
 
     if (root is ViewGroup) {
-        if (root !is ComposeAdapterView) {
-            ret.add(root)
-        }
+        ret.add(root)
 
         root.forEach { child ->
             if (child.isNestedScrollCapable()) {
