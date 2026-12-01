@@ -203,7 +203,10 @@ class WidgetStackProvider : AppWidgetProvider() {
 
         appWidgetIds.forEach { appWidgetId ->
            try {
-               if (!isSwap && !isBottomBarToggle && !refresh) {
+               // Updates pushed by the inner widget carry new content (e.g. the calendar month
+               // view sends a loading state, then the loaded data right after), so dropping one
+               // inside the throttle window leaves the stack stuck on stale content.
+               if (!isSwap && !isBottomBarToggle && !refresh && !fromChild) {
                    val lastUpdateTime = context.prefManager.widgetStackLastUpdates[appWidgetId] ?: 0
 
                    if (System.currentTimeMillis() - lastUpdateTime < 500) {

@@ -10,6 +10,7 @@ import android.os.IBinder
 import android.provider.Settings
 import androidx.core.app.*
 import androidx.core.graphics.drawable.IconCompat
+import tk.zwander.common.host.widgetHostCompat
 import tk.zwander.common.util.getAttrColor
 import tk.zwander.common.util.logUtils
 import tk.zwander.lockscreenwidgets.R
@@ -44,6 +45,8 @@ class WidgetStackMonitorService : Service() {
         }
 
         isRunning = true
+
+        widgetHostCompat.startListening(this)
 
         WidgetStackProvider.refreshAll(this)
     }
@@ -127,6 +130,7 @@ class WidgetStackMonitorService : Service() {
         logUtils.debugLog("WidgetStackMonitorService destroyed", null)
         super.onDestroy()
 
+        widgetHostCompat.stopListening(this)
         isRunning = false
     }
 

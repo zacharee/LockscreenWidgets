@@ -11,6 +11,7 @@ import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inputmethod.InputMethodManager
 import dev.zwander.lswinterconnect.safeApplicationContext
 import kotlinx.coroutines.*
+import tk.zwander.common.host.widgetHostCompat
 import tk.zwander.common.util.*
 import tk.zwander.common.util.AccessibilityUtils.runAccessibilityJob
 import tk.zwander.common.util.AccessibilityUtils.runWindowOperation
@@ -53,6 +54,9 @@ class Accessibility : AccessibilityService(), CoroutineScope by MainScope(), Eve
         handler(PrefManager.KEY_DEBUG_LOG) {
             IDListProvider.sendUpdate()
         }
+        handler(PrefManager.KEY_WIDGET_STACK_WIDGETS) {
+            updateStackListening()
+        }
         handler(PrefManager.KEY_CURRENT_FRAMES_WITH_STRING_DISPLAY) {
             val newFrameIds = prefManager.currentSecondaryFramesWithStringDisplay
             val currentFrames = FrameInstances.secondaryFrameDelegates
@@ -88,6 +92,19 @@ class Accessibility : AccessibilityService(), CoroutineScope by MainScope(), Eve
 
     private var state = State()
     private var alreadyConnected = false
+    private var listeningForStacks = false
+
+    private fun updateStackListening() {
+        val hasStacks = prefManager.widgetStackWidgets.isNotEmpty()
+
+        if (hasStacks && !listeningForStacks) {
+            listeningForStacks = true
+            widgetHostCompat.startListening(this)
+        } else if (!hasStacks && listeningForStacks) {
+            listeningForStacks = false
+            widgetHostCompat.stopListening(this)
+        }
+    }
 
     @SuppressLint("ClickableViewAccessibility", "NewApi")
     override fun onCreate() {
@@ -142,6 +159,7 @@ class Accessibility : AccessibilityService(), CoroutineScope by MainScope(), Eve
         }
 
         sharedPreferencesChangeHandler.register(this)
+        updateStackListening()
 
         eventManager.sendEvent(Event.RequestNotificationCount)
         eventManager.addObserver(this)
@@ -226,6 +244,11 @@ class Accessibility : AccessibilityService(), CoroutineScope by MainScope(), Eve
 
         sharedPreferencesChangeHandler.unregister(this)
         eventManager.removeObserver(this)
+
+        if (listeningForStacks) {
+            listeningForStacks = false
+            widgetHostCompat.stopListening(this)
+        }
 
         frameDelegate.onDestroy()
         drawerDelegate.onDestroy()
