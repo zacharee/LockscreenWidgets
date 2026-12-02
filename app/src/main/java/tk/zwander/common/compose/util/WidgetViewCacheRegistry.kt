@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.content.Context.CONTEXT_INCLUDE_CODE
+import android.os.Looper
 import dev.zwander.lswinterconnect.safeApplicationContext
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CoroutineScope
@@ -66,7 +67,16 @@ class WidgetViewCacheRegistry private constructor(@Suppress("unused") private va
     }
 
     fun removeView(appWidgetId: Int) {
-        cachedViews.remove(appWidgetId)?.andRemoveFromParent()
+        val view = cachedViews.remove(appWidgetId) ?: return
+
+        // Detaching a view runs its animators (e.g. StateListAnimator.jumpToCurrentState()),
+        // which throw on non-Looper threads. This can be called from background threads, such
+        // as the dead widget cleanup, so make sure the actual detach happens on the main thread.
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            view.andRemoveFromParent()
+        } else {
+            mainHandler.post { view.andRemoveFromParent() }
+        }
     }
 
     private fun startListeningIfNeeded() {
