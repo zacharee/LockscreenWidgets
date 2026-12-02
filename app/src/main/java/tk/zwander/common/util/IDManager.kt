@@ -35,6 +35,13 @@ class IDManager private constructor(private val context: Context) {
         return id
     }
 
+    /**
+     * Make sure IDs of widgets being configured before save aren't included in the
+     * cleanup sweep.
+     */
+    private val pendingIds = mutableSetOf<Int>()
+
+    @Synchronized
     fun allocateId(): Int {
         val current = collectAllIds()
 
@@ -44,23 +51,41 @@ class IDManager private constructor(private val context: Context) {
             id = host.allocateAppWidgetId()
         }
 
+        pendingIds.add(id)
+
         return id
     }
 
+    @Synchronized
+    @SuppressLint("NewApi")
+    fun findUnreferencedIds(): List<Int> {
+        val hostIds = host.appWidgetIds
+        val currentIds = collectAllIds().toSet()
+
+        // Widgets that were saved will now show up in `currentIds`, so remove from pending.
+        pendingIds.removeAll(currentIds)
+
+        return hostIds.filterNot { it in currentIds || it in pendingIds }
+    }
+
+    @Synchronized
     fun removeId(id: Int) {
+        pendingIds.remove(id)
         context.prefManager.shortcutIds = context.prefManager.shortcutIds.apply { remove(id.toString()) }
         context.prefManager.shortcutOverrideIcons = context.prefManager.shortcutOverrideIcons.apply { remove(id) }
         host.deleteAppWidgetId(id)
     }
 
     fun collectAllIds(): List<Int> {
-        return context.prefManager.shortcutIds.map { it.toInt() } +
-                context.prefManager.currentWidgets.map { it.id } +
-                context.prefManager.drawerWidgets.map { it.id } +
-                context.prefManager.widgetStackWidgets.flatMap { entry -> [entry.key] + entry.value.map { it.id } } +
-                context.prefManager.currentSecondaryFramesWithStringDisplay.flatMap { [frameId] ->
-                    FramePrefs.getWidgetsForFrame(context, frameId).map { it.id }
-                } +
-                context.prefManager.customTiles.values.map { it.widgetId }
+        return buildList {
+            this@IDManager.context.prefManager.shortcutIds.mapTo(this) { it.toInt() }
+            this@IDManager.context.prefManager.currentWidgets.mapTo(this) { it.id }
+            this@IDManager.context.prefManager.drawerWidgets.mapTo(this) { it.id }
+            this@IDManager.context.prefManager.widgetStackWidgets.flatMapTo(this) { entry -> [entry.key] + entry.value.map { it.id } }
+            this@IDManager.context.prefManager.currentSecondaryFramesWithStringDisplay.flatMapTo(this) { [frameId] ->
+                FramePrefs.getWidgetsForFrame(this@IDManager.context, frameId).map { it.id }
+            }
+            this@IDManager.context.prefManager.customTiles.values.mapTo(this) { it.widgetId }
+        }
     }
 }

@@ -31,7 +31,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import org.lsposed.hiddenapibypass.HiddenApiBypass
-import tk.zwander.common.host.widgetHostCompat
 import tk.zwander.common.util.*
 import tk.zwander.common.util.shizuku.shizukuManager
 import tk.zwander.lockscreenwidgets.appwidget.WidgetStackProvider
@@ -425,13 +424,9 @@ class App : Application(), CoroutineScope by scope {
         }
 
         val idManager = idManager
-        val currentIds = idManager.collectAllIds()
-        @SuppressLint("NewApi")
-        widgetsToDelete.addAll(
-            widgetHostCompat.appWidgetIds.filterNot { id ->
-                currentIds.contains(id)
-            },
-        )
+
+        // IDs that are still being added (allocated but not saved yet) are excluded.
+        widgetsToDelete.addAll(idManager.findUnreferencedIds())
 
         logUtils.debugLog("Found widgets $widgetsToDelete not in any widget lists", null)
 
