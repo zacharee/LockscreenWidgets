@@ -1274,7 +1274,7 @@ class WidgetStackProvider : AppWidgetProvider() {
             }
         }
 
-        @SuppressLint("PrivateApi")
+        @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
         @Suppress("UNCHECKED_CAST")
         private fun processActions(
             context: Context,
@@ -1308,7 +1308,7 @@ class WidgetStackProvider : AppWidgetProvider() {
             }
         }
 
-        @SuppressLint("PrivateApi")
+        @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
         @Suppress("UNCHECKED_CAST")
         private fun hoistWidgetData(
             innerView: RemoteViews,
