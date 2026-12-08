@@ -7,9 +7,9 @@
     <string name="hide_gesture_hint">Dotknij ramki widżetu trzema palcami, aby tymczasowo ją ukryć. Pozostanie ona ukryta do momentu ponownego włączenia ekranu.</string>
     <string name="accessibility_service_desc">Widgets Anywhere requires an Accessibility Service to display widgets on the lock screen and in the notification center. No data is collected, and no actions will be performed on the device. This permission is optional if you are only using the home screen widget stacks.</string>
     <string name="lock_screen_widgets_desc">Wyświetlaj widżety ekranu głównego w jednej lub kilku klatkach nad ekranem blokady.</string>
-    <string name="widget_drawer_desc">Display your home screen widgets in a drawer you can access from anywhere with a simple swipe.</string>
+    <string name="widget_drawer_desc">Wyświetlaj widżety ekranu głównego w szufladzie z dowolnego miejsca za pomocą prostego przesunięcia.</string>
     <string name="widget_stacks_desc">Wyświetlaj widżety ekranu głównego w stronicowanym stosie w dowolnej aplikacji launchera.</string>
-    <string name="widget_stacks_desc_empty">Display your home screen widgets in a paged stack in any launcher app. Get started by adding the \"Widget Stack\" widget to your home screen.</string>
+    <string name="widget_stacks_desc_empty">Wyświetl widżety na ekranie głównym w stronicowym stosie w dowolnej aplikacji launchera. Zacznij od dodania \"Stosu Widżetów\" do ekranu głównego.</string>
     <string name="add_widget">Dodaj widżet</string>
     <string name="grant">Przydziel dostęp</string>
     <string name="granted">Przywileje</string>
@@ -38,15 +38,15 @@
     <string name="clear">Wyczyść</string>
     <string name="launcher">Uruchom</string>
     <string name="reset">Reset</string>
-    <string name="increase">Increase</string>
-    <string name="decrease">Decrease</string>
-    <string name="selected" tools:override="true">Selected</string>
-    <string name="general">General</string>
-    <string name="configure_widget">Configure Widget</string>
-    <string name="reorder_widget">Reorder Widget</string>
+    <string name="increase">Zwiększ</string>
+    <string name="decrease">Zmniejsz</string>
+    <string name="selected" tools:override="true">Wybrane</string>
+    <string name="general">Ogólne</string>
+    <string name="configure_widget">Konfiguracja widżetu</string>
+    <string name="reorder_widget">Przeorganizuj Widżet</string>
     <string name="refresh">Odśwież</string>
-    <string name="next">Next</string>
-    <string name="previous">Previous</string>
+    <string name="next">Następny</string>
+    <string name="previous">Poprzedni</string>
     <string name="drawer_enabled">Menu z widżetami włączone</string>
     <string name="frame_enabled">Ramka włączona</string>
     <string name="add_id_hint">com.android.systemui:id/id_aplikacji</string>
@@ -77,7 +77,7 @@
     <string name="main_screen_social_email">E-mail</string>
     <string name="main_screen_social_email_desc">Wyślij mi e-maila, jeżeli masz pytanie lub problem. Podaj jak najwięcej szczegółów. Sama informacja, że \"to nie działa\" po prostu marnuje nasz czas.</string>
     <string name="main_screen_social_github">GitHub</string>
-    <string name="main_screen_social_github_desc">Widgets Anywhere is open source! If you\'re a developer or tinkerer interested in helping to improve the project (or you just want to check out the source), tap here.</string>
+    <string name="main_screen_social_github_desc">Lockscreen Widgets jest aplikacją otwartoźródłową. Jeśli jesteś programistą/ką i chcesz pomóc w rozwijaniu aplikacji (lub jeśli jesteś zainteresowany/a, jak wygląda kod aplikacji) stuknij tutaj.</string>
     <string name="main_screen_social_patreon">Patreon</string>
     <string name="main_screen_social_patreon_desc">Za $1 miesięcznie uzyskujesz dostęp do wszystkich moich płatnych aplikacji, wraz z kilkoma bonusami.</string>
     <string name="main_screen_accessibility_not_started">The Accessibility Service isn\'t currently running. This may be because you need to allowlist Widgets Anywhere from your phone\'s battery optimizations, or you may just need to toggle it off and on again in Settings.</string>
