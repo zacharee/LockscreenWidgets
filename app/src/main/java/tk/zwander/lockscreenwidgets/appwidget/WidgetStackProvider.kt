@@ -667,12 +667,12 @@ class WidgetStackProvider : AppWidgetProvider() {
             rem
         }
 
+        // On a page swap, leave the other pages' views in place so the outgoing page can animate
+        // out. Anything else rebuilds the whole flipper.
         if (!isSwap || refresh) {
             root.removeAllViews(R.id.widget_content_even)
             root.removeAllViews(R.id.widget_content_odd)
             root.removeAllViews(R.id.widget_content_third)
-        } else {
-            scheduleWidgetRefresh(context, stackId)
         }
 
         try {
@@ -709,9 +709,10 @@ class WidgetStackProvider : AppWidgetProvider() {
         }
 
         // ViewAnimator re-runs its in-animation for setDisplayedChild even when the target
-        // child is already the displayed one. The check here prevents double-animations
-        // when changing pages.
-        if (!fromChild && !refresh) {
+        // child is already the displayed one, so skip it for updates pushed by the inner widget
+        // (they'd replay the animation on every content change). Everything else has to set it:
+        // a host view that gets inflated fresh from these views would otherwise show child 0.
+        if (!fromChild) {
             root.setDisplayedChild(R.id.widget_content, realRem)
         }
     }
